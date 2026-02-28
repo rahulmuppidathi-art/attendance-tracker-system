@@ -1,0 +1,72 @@
+import csv
+import os
+from datetime import datetime
+
+# File to store attendance records
+ATTENDANCE_FILE = "attendance.csv"
+
+# Ensure the CSV file exists with headers
+def initialize_file():
+    if not os.path.exists(ATTENDANCE_FILE):
+        with open(ATTENDANCE_FILE, mode="w", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(["Date", "Register Number", "Status"])  # Headers
+
+# Mark attendance for a student
+def mark_attendance(register_number, status):
+    if not register_number.isdigit():
+        print("Invalid register number. Must be numeric.")
+        return
+
+    if status.lower() not in ["present", "absent"]:
+        print("Status must be 'present' or 'absent'.")
+        return
+
+    date_today = datetime.now().strftime("%Y-%m-%d")
+
+    with open(ATTENDANCE_FILE, mode="a", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow([date_today, register_number, status.capitalize()])
+
+    print(f"Attendance marked for Register No: {register_number} as {status.capitalize()}.")
+
+# View all attendance records
+def view_attendance():
+    if not os.path.exists(ATTENDANCE_FILE):
+        print("No attendance records found.")
+        return
+
+    with open(ATTENDANCE_FILE, mode="r") as file:
+        reader = csv.reader(file)
+        for row in reader:
+            print("\t".join(row))
+
+# Main menu
+def main():
+    initialize_file()
+
+    while True:
+        print("\n===== Attendance Tracker =====")
+        print("1. Mark Attendance")
+        print("2. View Attendance")
+        print("3. Exit")
+
+        choice = input("Enter your choice: ").strip()
+
+        if choice == "1":
+            reg_no = input("Enter Register Number: ").strip()
+            status = input("Enter Status (Present/Absent): ").strip()
+            mark_attendance(reg_no, status)
+
+        elif choice == "2":
+            view_attendance()
+
+        elif choice == "3":
+            print("Exiting Attendance Tracker.")
+            break
+
+        else:
+            print("Invalid choice. Please try again.")
+
+if __name__ == "__main__":
+    main()
